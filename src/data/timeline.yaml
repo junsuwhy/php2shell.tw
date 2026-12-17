@@ -373,3 +373,13 @@
     - "2026-11-19-php-net-changelog-security-release.md"
   tags: ["官方", "修補"]
   importance: 3
+
+- id: "php-release-2026-12-17"
+  at: "2026-12-17T14:00:00+00:00"
+  precision: "exact"
+  title: "PHP 發布 8.6.1、8.5.14、8.4.29、8.3.38、8.2.37 安全更新"
+  summary: "12 月 17 日 14:00 UTC（台灣 22:00），PHP 發布 8.6.1、8.5.14、8.4.29、8.3.38、8.2.37，含 15 項安全修補，其中 3 項為 CRITICAL（CVE-2026-151113、CVE-2026-150630、CVE-2026-150691）。官方 12 月 16 日的預告提到，CRITICAL 問題需要非預設設定或少見的部署才會碰到。"
+  sources:
+    - "2026-12-17-2200-php-net-security-release.md"
+  tags: ["官方", "修補"]
+  importance: 3
