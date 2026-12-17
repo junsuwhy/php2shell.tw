@@ -3,8 +3,10 @@ layout: ../../../layouts/DevDoc.astro
 title: 修補：Docker／Kubernetes
 description: 容器環境修補 PHP2Shell：用已修補的官方 PHP 映像重建、釘版本、重新部署，以及 Kubernetes 上確認沒有舊 Pod。
 lede: 主機上更新套件不會換掉映像裡的 PHP。容器要重建映像、重新部署，再到正在接流量的容器裡確認。
-checked: "2026-11-20"
+checked: "2026-12-17"
 sources:
+  - title: PHP.net 公告：PHP 8.2.37、8.3.38、8.4.29、8.5.14、8.6.1 Released（2026-12-17）
+    url: https://www.php.net/archive/2026.php#2026-12-17-1
   - title: Docker Hub 官方 PHP 映像標籤（8.6.0）
     url: https://hub.docker.com/v2/repositories/library/php/tags?name=8.6.0
   - title: Docker Hub 官方 PHP 映像標籤（8.5.13）
@@ -36,7 +38,9 @@ kubectl exec <Pod 名> -- php -v`} />
 
 ## 2. 更新：重建映像
 
-2026-11-20（台灣時間）查詢時，官方 `library/php` 已有 PHP 2026-11-19 發布的 {facts.fixed.map((f) => f.version).join('、')} 正式 tag（含 CVE-2026-115560 的修補）。變體包含 cli、apache、fpm、zts、alpine（3.23、3.24）、bookworm、trixie；8.6.0 沒有 zts 變體。只升到 10/21 版（8.5.12、8.4.27、8.3.36、8.2.35）映像的，請再重建一次。
+**2026-12-17 更新：** 截至 2026-12-17 23:10（台灣時間），Docker Hub 官方 `library/php` **尚未推送** 12/17 新版（8.6.1、8.5.14、8.4.29、8.3.38、8.2.37）的正式 tag；8.6.1、8.5.14、8.4.29 目前只有 `RC1` tag，那不是正式發行版，不要選用。請等正式 tag 出現後再重建。
+
+2026-11-20（台灣時間）查詢時，官方 `library/php` 已有 PHP 2026-11-19 發布的 8.6.0、8.5.13、8.4.28、8.3.37、8.2.36 正式 tag（含 CVE-2026-115560 的修補）。變體包含 cli、apache、fpm、zts、alpine（3.23、3.24）、bookworm、trixie；8.6.0 沒有 zts 變體。只升到 10/21 版（8.5.12、8.4.27、8.3.36、8.2.35）映像的，請再重建一次。
 
 - 把 Dockerfile 的基底改成已修補的版本，**釘到完整版號**，不要只寫 `latest` 或只寫分支號，才知道實際跑的是哪一版。
 - 8.5.13 與 8.4.28 的查詢結果同時列出 RC1 tag，那不是正式發行版，不要選到。
