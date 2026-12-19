@@ -30,3 +30,11 @@
 - [x] 4.3 npm run build 通過
 - [ ] 4.4 預覽站抽查修補頁
 - [ ] 4.5 大哥核准後合併
+
+## 5. 審查後修正（2026-12-19）
+
+- [x] 5.1 改寫「暫時緩解」的說法：`session.upload_progress.enabled=0` 只針對 PHP2Shell 與 CVE-2026-115560，擋不住 12/17 的漏洞（PendingFix、mitigation、checklist、am-i-affected、eol 與各修補頁）
+- [x] 5.2 Ubuntu：USN-9185-1 表格標明 22.04 以前對 CVE-2026-115560 為 not-affected；12/17 的 CVE 頁已建立（Needs evaluation），仍無 USN
+- [x] 5.3 2026-12-19 重新查證：Alpine edge 全部、v3.25 php83、v3.24 php84 已有 12/17 版；RHEL 8／9／10 已有 12/17 勘誤，RHEL 7 只有 ELS
+- [x] 5.4 小修：RHEL 7 的狀態、Plesk 本身版號、Debian／RHEL changelog 指令的 CVE、Docker 的 nts tag、Homebrew 表格格式
+- [x] 5.5 npm run build 通過

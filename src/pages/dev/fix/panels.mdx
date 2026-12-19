@@ -3,7 +3,7 @@ layout: ../../../layouts/DevDoc.astro
 title: 修補：cPanel、Plesk、DirectAdmin
 description: 主機控制台修補 PHP2Shell：cPanel EasyApache 4 的 ea-php 12/17 修補版與官方指令、Plesk 12/17 修補版與檢查方式、DirectAdmin 待查證。
 lede: 控制台各自帶一套 PHP。cPanel、Plesk 已發布 12/17 的修補版；DirectAdmin 待查證。照該控制台官方文章的版本與指令更新，不要只更新作業系統的 PHP 套件。
-checked: "2026-12-18"
+checked: "2026-12-19"
 sources:
   - title: "cPanel：Security: Critical PHP Security Release on December 17, 2026"
     url: https://support.cpanel.net/hc/en-us/articles/45888463377431-Security-Critical-PHP-Security-Release-on-December-17-2026
@@ -15,7 +15,7 @@ sources:
     url: https://support.cpanel.net/hc/en-us/articles/44488655369367-PHP-Security-Release-CVE-2026-115560
   - title: Plesk：Critical PHP Security Release on 19 Nov 2026
     url: https://support.plesk.com/hc/en-us/articles/45146523211671-Critical-PHP-Security-Release-on-19-Nov-2026
-  - title: Plesk Obsidian Change Log（11/19 PHP Updates）
+  - title: Plesk Obsidian Change Log（11/19、12/17 PHP Updates）
     url: https://docs.plesk.com/release-notes/obsidian/change-log/
   - title: cPanel：Critical PHP Security Release - CVE-2026-109618 and CVE-2026-109619
     url: https://support.cpanel.net/hc/en-us/articles/44397389677335-Critical-PHP-Security-Release-CVE-2026-109618-and-CVE-2026-109619
@@ -48,7 +48,7 @@ cPanel 已發布 12/17 的 PHP 安全更新：支援文章「Security: Critical 
 
 cPanel & WHM 自己內部用的 PHP（12/17 文章）：v134、v138 與 WP Squared 為 PHP 8.4.29；v140 為 PHP 8.5.14；v110 回移植到 PHP 8.1.34-4。文章寫明撰寫時 PHP 7.4、8.0、8.1 尚未有修補，這些版本的修補由 CloudLinux 或 TuxCare ELS 提供。（11/19 文章：v110 用 PHP 8.1.34；v134、v138 與 WP Squared 用 8.4.28。）（10 月時 cPanel & WHM 本身的修補版是 11.110.0.153、11.134.0.66、11.136.0.50、11.138.0.18；WP Squared 為 11.138.1.17。）
 
-注意：11/19 文章內曾寫「CVE IDs have not been published yet」，是發布前留下的舊文字；CVE-2026-115560 其實已公開。用 ea-php81、ea-php80、ea-php74 的，在 cPanel、CloudLinux 或 TuxCare 提供修補前先用[暫時緩解](/dev/mitigation/)的設定。
+注意：11/19 文章內曾寫「CVE IDs have not been published yet」，是發布前留下的舊文字；CVE-2026-115560 其實已公開。用 ea-php81、ea-php80、ea-php74 的，12/17 的修補要等 CloudLinux 或 TuxCare ELS 提供；本站[暫時緩解](/dev/mitigation/)的設定擋不住 12/17 的漏洞（見[本頁最後的說明](#pending)）。ea-php81、ea-php80 的 11/19 修補也還待查證，確認前先維持暫時緩解的設定。
 
 官方的檢查例子（10 月文章）：查指定 ea-php 套件的變更紀錄裡是否出現 CVE 編號（把 `php81` 換成要查的分支）。11/19、12/17 版的 changelog 是否寫上對應 CVE，本站未查證；請同時確認套件版本達到上表的 12/17 修補版。
 
@@ -88,7 +88,7 @@ cPanel & WHM 內部用的 PHP 會在夜間維護時自動更新；要立刻更�
 隨 Plesk 提供的 PHP 都受影響。Plesk Obsidian Change Log 在 2026-12-17 的「PHP Updates」已發布 12/17 的修補版：
 
 - PHP 8.6 更新到 8.6.1、8.5 到 8.5.14、8.4 到 8.4.29、8.3 到 8.3.38、8.2 到 8.2.37。
-- plesk-engine 與 sw-engine 的 PHP 更新到 8.4.29。
+- Plesk 本身：Obsidian 18.0.83 Update 2、18.0.82 Update 8（同日發布），plesk-engine 與 sw-engine 的 PHP 更新到 8.4.29。
 - 這次沒有列出 8.1、8.0、7.4 的回移植；這些分支在 12/17 的狀態，本站未查到，待查證。
 
 歷史：11/19 那次（含 CVE-2026-115560）的修補版是 8.5.13、8.4.28、8.3.37、8.2.36；Linux 的 8.1.34、8.0.30、7.4.33（已 EOL）回移植 8.2.36 的安全修補，**版號不變**，要看建置日期（11/19 這批的建置日期本站未查到，待查證）；Plesk 本身為 Obsidian 18.0.81 Update 9、18.0.82 Update 4；5.6、7.2、7.3 指向付費的 TuxCare 延長支援。
@@ -117,7 +117,7 @@ cPanel & WHM 內部用的 PHP 會在夜間維護時自動更新；要立刻更�
 
 ## DirectAdmin
 
-DirectAdmin 的 PHP 由 CustomBuild 編譯，更新 CustomBuild 後重新編譯 PHP 即可。DirectAdmin 在 2026-10-21 起發布含 10 月修補的 CustomBuild。含 11/19 版（CVE-2026-115560）與 12/17 版的 CustomBuild 狀態，本站在 2026-11-20 與 2026-12-18 查詢時都未找到可直接讀的官方來源，**待查證**；請用下面的 `./build versions` 看可用版本是否已達 8.5.14、8.4.29、8.3.38、8.2.37，還沒有的話先用[暫時緩解](/dev/mitigation/)的設定。
+DirectAdmin 的 PHP 由 CustomBuild 編譯，更新 CustomBuild 後重新編譯 PHP 即可。DirectAdmin 在 2026-10-21 起發布含 10 月修補的 CustomBuild。含 11/19 版（CVE-2026-115560）與 12/17 版的 CustomBuild 狀態，本站在 2026-11-20 與 2026-12-18 查詢時都未找到可直接讀的官方來源，**待查證**；請用下面的 `./build versions` 看可用版本是否已達 8.5.14、8.4.29、8.3.38、8.2.37。還沒有的話：還停在 11/19 以前版本的先用[暫時緩解](/dev/mitigation/)的設定；12/17 的漏洞暫時緩解擋不住，見[本頁最後的說明](#pending)。
 
 <CommandBlock label="DirectAdmin：更新 CustomBuild、看版本、重新編譯 PHP" code={`cd /usr/local/directadmin/custombuild
 ./build update

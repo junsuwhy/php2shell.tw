@@ -3,7 +3,7 @@ layout: ../../../layouts/DevDoc.astro
 title: 修補：Docker／Kubernetes
 description: 容器環境修補 PHP2Shell：用已修補的官方 PHP 映像重建、釘版本、重新部署，以及 Kubernetes 上確認沒有舊 Pod。
 lede: 主機上更新套件不會換掉映像裡的 PHP。容器要重建映像、重新部署，再到正在接流量的容器裡確認。
-checked: "2026-12-18"
+checked: "2026-12-19"
 sources:
   - title: PHP.net 公告：PHP 8.2.37、8.3.38、8.4.29、8.5.14、8.6.1 Released（2026-12-17）
     url: https://www.php.net/archive/2026.php#2026-12-17-1
@@ -48,7 +48,7 @@ kubectl exec <Pod 名> -- php -v`} />
 
 ## 2. 更新：重建映像
 
-**2026-12-18 更新：** 2026-12-18（台灣時間）上午查詢時，Docker Hub 官方 `library/php` **已推送** 12/17 新版（8.6.1、8.5.14、8.4.29、8.3.38、8.2.37）的正式 tag，可以重建映像了。正式 tag 數量：8.6.1 有 33 個，其餘四版各 27 個。變體包含 cli、apache、fpm、zts、alpine（含 alpine3.24、alpine3.25）、bookworm、trixie；8.6.1 這次也有 zts 變體。8.6.1、8.5.14、8.4.29 另外還留有 `RC1` tag，那不是正式發行版，不要選用（8.3.38、8.2.37 沒有 RC tag）。
+**2026-12-18 更新：** 2026-12-18（台灣時間）上午查詢時，Docker Hub 官方 `library/php` **已推送** 12/17 新版（8.6.1、8.5.14、8.4.29、8.3.38、8.2.37）的正式 tag，可以重建映像了。正式 tag 數量：8.6.1 有 33 個，其餘四版各 27 個。變體包含 cli、apache、fpm、zts、alpine（含 alpine3.24、alpine3.25）、bookworm、trixie；8.6.1 這次也有 zts 變體，另外多了 `nts` 系列 tag（例如 `8.6.1-nts-alpine`），所以比其他四版多 6 個。2026-12-19（台灣時間）再查，tag 數量與下表的推送時間不變。8.6.1、8.5.14、8.4.29 另外還留有 `RC1` tag，那不是正式發行版，不要選用（8.3.38、8.2.37 沒有 RC tag）。
 
 12/17 版各版最早一筆正式 tag 的推送時間：
 

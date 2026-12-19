@@ -2,12 +2,14 @@
 layout: ../../../layouts/DevDoc.astro
 title: 修補：Ubuntu
 description: Ubuntu 上修補 PHP2Shell：USN-8948-1、USN-8948-2 的修補套件版、CVE-2026-115560（USN-9185-1）與 12/17 修補的 Ubuntu 狀態、官方 apt 指令、ondrej PPA、重啟與驗證。
-lede: Ubuntu 官方說一般的系統更新就會帶入 10 月的修補，USN-9185-1 之後也修補了 CVE-2026-115560；12/17 的 15 項修補到 2026-12-18 查詢時 Ubuntu 官方套件尚未發布，先用緩解設定。下面的指令與版號都抄自 Ubuntu 的安全公告、CVE 頁與官方部落格。
-checked: "2026-12-18"
+lede: Ubuntu 官方說一般的系統更新就會帶入 10 月的修補；CVE-2026-115560 在受影響的 24.04 以後版本由 USN-9185-1 修補。12/17 的 15 項修補到 2026-12-19 查詢時 Ubuntu 官方套件尚未發布，Ubuntu 的 CVE 頁仍在評估。下面的指令與版號都抄自 Ubuntu 的安全公告、CVE 頁與官方部落格。
+checked: "2026-12-19"
 sources:
+  - title: Ubuntu CVE 追蹤：CVE-2026-151113（12/17 版的 CVE 之一，2026-12-18 發布）
+    url: https://ubuntu.com/security/CVE-2026-151113
   - title: Ubuntu USN-9185-1（含 CVE-2026-115560）
     url: https://ubuntu.com/security/notices/USN-9185-1
-  - title: Ubuntu USN-9185-2（修正 USN-9185-1 的回歸）
+  - title: Ubuntu USN-9185-2（補上 USN-9185-1 在 php8.5 漏掉的 CVE-2026-129291）
     url: https://ubuntu.com/security/notices/USN-9185-2
   - title: PHP.net 2026-12-17 發布公告
     url: https://www.php.net/archive/2026.php#2026-12-17-1
@@ -39,24 +41,24 @@ import CommandBlock from '../../../components/dev/CommandBlock.astro';
 
 ### 12/17 安全更新：Ubuntu 官方套件尚未發布
 
-2026-12-18（台灣時間）查詢：12/17 的 15 個 CVE，Ubuntu CVE 追蹤頁（`ubuntu.com/security/<CVE>`）都還沒有頁面（404）。Ubuntu 安全公告清單上最新的 PHP 核心公告是 USN-9185-2（2026-12-09 發布，修正 USN-9185-1 的回歸），沒有針對 12/17 的新 USN。Ubuntu 套件庫（archive.ubuntu.com 的 security／updates）目前的 PHP 套件版本都是 USN-9185-1／-2 的版本：24.04 php8.3 為 8.3.6-0ubuntu0.24.04.14；26.04 php8.5 為 8.5.4-0ubuntu1.8；26.10 php8.5 為 8.5.9-0ubuntu2.4；22.04 php8.1 為 8.1.2-1ubuntu2.29。**結論：Ubuntu 官方套件尚未發布 12/17 修補**，先用[暫時緩解](/dev/mitigation/)的設定並追蹤 Ubuntu 公告。
+2026-12-19（台灣時間）查詢：Ubuntu 已為 12/17 的 15 個 CVE 建立 CVE 追蹤頁（2026-12-18 發布，Ubuntu priority 為 Medium，例如 [CVE-2026-151113](https://ubuntu.com/security/CVE-2026-151113)），14.04 到 26.10 的 PHP 套件狀態都是 Needs evaluation，還沒有對應的 USN（2026-12-18 查詢時這些頁面還不存在）。Ubuntu 安全公告清單上最新的 PHP 核心公告仍是 USN-9185-2（2026-12-09）。Ubuntu 套件庫（archive.ubuntu.com 的 security／updates）目前的 PHP 套件版本：24.04 php8.3 為 8.3.6-0ubuntu0.24.04.14、22.04 php8.1 為 8.1.2-1ubuntu2.29（USN-9185-1 的版本）；26.04 php8.5 為 8.5.4-0ubuntu1.8、26.10 php8.5 為 8.5.9-0ubuntu2.4（USN-9185-2 的版本）。**結論：Ubuntu 官方套件尚未發布 12/17 修補。** 本站[暫時緩解](/dev/mitigation/)的設定擋不住 12/17 的漏洞（見[本頁最後的說明](#pending)）；先確認自己有沒有用到那些設定或部署，並追蹤 Ubuntu 的 CVE 頁與公告。
 
-### CVE-2026-115560：USN-9185-1 已修補
+### CVE-2026-115560：USN-9185-1
 
-USN-9185-1（2026-11-23 16:53 UTC，台灣 11-24 00:53 發布）已修補 CVE-2026-115560：
+USN-9185-1（2026-11-23 16:53 UTC，台灣 11-24 00:53 發布）一次修補 18 個 CVE，CVE-2026-115560 是其中之一。不過依 Ubuntu 的 [CVE-2026-115560 頁面](https://ubuntu.com/security/CVE-2026-115560)，只有 24.04 LTS 以後的版本受這個 CVE 影響；22.04 LTS 以前都列為 not-affected，附註說明 10 月的修補已在這些版本把上傳進度功能（session upload progress）整個停用。所以 22.04 以前的 USN-9185-1 版本，修的是同一份公告裡的其他 CVE：
 
-| 發行版 | 套件 | USN-9185-1 版本 |
-| --- | --- | --- |
-| 26.10 | php8.5 | 8.5.9-0ubuntu2.2 |
-| 26.04 LTS | php8.5 | 8.5.4-0ubuntu1.6 |
-| 24.04 LTS | php8.3 | 8.3.6-0ubuntu0.24.04.14 |
-| 22.04 LTS | php8.1 | 8.1.2-1ubuntu2.29 |
-| 20.04 LTS | php7.4 | 7.4.3-4ubuntu2.29+esm6（Ubuntu Pro） |
-| 18.04 LTS | php7.2 | 7.2.24-0ubuntu0.18.04.17+esm15（Ubuntu Pro） |
-| 16.04 LTS | php7.0 | 7.0.33-0ubuntu0.16.04.16+esm23（Ubuntu Pro） |
-| 14.04 LTS | php5 | 5.5.9+dfsg-1ubuntu4.29+esm19（Ubuntu Pro） |
+| 發行版 | 套件 | USN-9185-1 版本 | CVE-2026-115560 |
+| --- | --- | --- | --- |
+| 26.10 | php8.5 | 8.5.9-0ubuntu2.2 | 已修補 |
+| 26.04 LTS | php8.5 | 8.5.4-0ubuntu1.6 | 已修補 |
+| 24.04 LTS | php8.3 | 8.3.6-0ubuntu0.24.04.14 | 已修補 |
+| 22.04 LTS | php8.1 | 8.1.2-1ubuntu2.29 | not-affected |
+| 20.04 LTS | php7.4 | 7.4.3-4ubuntu2.29+esm6（Ubuntu Pro） | not-affected |
+| 18.04 LTS | php7.2 | 7.2.24-0ubuntu0.18.04.17+esm15（Ubuntu Pro） | not-affected |
+| 16.04 LTS | php7.0 | 7.0.33-0ubuntu0.16.04.16+esm23（Ubuntu Pro） | not-affected |
+| 14.04 LTS | php5 | 5.5.9+dfsg-1ubuntu4.29+esm19（Ubuntu Pro） | not-affected |
 
-Ubuntu 的 CVE-2026-115560 頁面把 20.04 php7.4、22.04 php8.1 列為 not-affected（附註：jammy 以前已由 10 月修補停用 session upload progress）。
+USN-9185-2（2026-12-09 00:54 UTC，台灣 08:54 發布）只涉及 26.10 與 26.04：USN-9185-1 把 CVE-2026-129291 誤列為已在 php8.5 修好，USN-9185-2 補上這項修補，版本升到 8.5.9-0ubuntu2.4 與 8.5.4-0ubuntu1.8。
 
 歷史：2026-11-20（台灣時間）查詢時，Ubuntu 的 [CVE-2026-115560 頁面](https://ubuntu.com/security/CVE-2026-115560)（2026-11-19 發布／更新，Ubuntu priority 為 Medium）各版本狀態如下，USN 清單上最新的 PHP 公告仍是 2026-10-21 的 USN-8948-1／-2，當時尚未發布修補（之後 Ubuntu 在 USN-9185-1 發布修補）：
 
@@ -67,7 +69,7 @@ Ubuntu 的 CVE-2026-115560 頁面把 20.04 php7.4、22.04 php8.1 列為 not-affe
 | php8.1 | 22.04 LTS | Needs evaluation |
 | php7.4、php7.2、php7.0、php5 | 20.04、18.04、16.04、14.04 | Needs evaluation |
 
-12/17 修補在 Ubuntu 發布前，請先套用[暫時緩解](/dev/mitigation/)的設定（`session.upload_progress.enabled=0`），並追蹤 Ubuntu 的 CVE 頁與公告。急著要上游修補版的，可以考慮下面的 ondrej/php PPA（非 Ubuntu 官方），但它也還沒有 12/17 版。
+12/17 修補在 Ubuntu 發布前，[暫時緩解](/dev/mitigation/)的 `session.upload_progress.enabled=0` 擋不住這些漏洞（見[本頁最後的說明](#pending)），請追蹤 Ubuntu 的 CVE 頁與公告。急著要上游修補版的，可以考慮下面的 ondrej/php PPA（非 Ubuntu 官方），但它也還沒有 12/17 版。
 
 ### 10 月修補：USN-8948-1、USN-8948-2
 
@@ -93,7 +95,7 @@ USN-8948-2（同日發布，需要 Ubuntu Pro）：
 
 ### ondrej/php PPA
 
-很多主機用 ondrej/php PPA 裝其他 PHP 分支。它不是 Ubuntu 官方套件，上面的 USN 與 CVE 頁不涵蓋它。2026-11-20（台灣時間）查詢時，PPA 的 24.04（noble）與 22.04（jammy）已上架 11/19 的 8.5.13、8.4.28、8.3.37、8.2.36，另有新分支 8.6.0；例如 24.04 的 `8.3.37-2+ubuntu24.04.1+deb.sury.org+1`（22.04 的版號同格式，字串是 `+ubuntu22.04.1`）。Launchpad 上 php8.4 的發布時間是 2026-11-19 20:38 UTC（台灣 11/20 04:38）。**2026-12-18 查詢 Launchpad API：** 24.04（noble）與 22.04（jammy）仍是 11/19 版——php8.6 8.6.0-2、php8.5 8.5.13-2、php8.4 8.4.28-2、php8.3 8.3.37-2、php8.2 8.2.36-2，發布時間 2026-11-19 20:38 UTC（台灣 11/20 04:38）；12 月沒有新的發布，也沒有待發布的。**結論：PPA 尚未上架 12/17 版。** PPA 的版號就是上游版號，對照[版本矩陣](/dev/versions/)即可；只升到 10/21 版（例如 `8.3.36-1+ubuntu24.04.1+deb.sury.org+1`）的請再升級。
+很多主機用 ondrej/php PPA 裝其他 PHP 分支。它不是 Ubuntu 官方套件，上面的 USN 與 CVE 頁不涵蓋它。2026-11-20（台灣時間）查詢時，PPA 的 24.04（noble）與 22.04（jammy）已上架 11/19 的 8.5.13、8.4.28、8.3.37、8.2.36，另有新分支 8.6.0；例如 24.04 的 `8.3.37-2+ubuntu24.04.1+deb.sury.org+1`（22.04 的版號同格式，字串是 `+ubuntu22.04.1`）。Launchpad 上 php8.4 的發布時間是 2026-11-19 20:38 UTC（台灣 11/20 04:38）。**2026-12-19 查詢 Launchpad API（與 12-18 查詢結果相同）：** 24.04（noble）與 22.04（jammy）仍是 11/19 版——php8.6 8.6.0-2、php8.5 8.5.13-2、php8.4 8.4.28-2、php8.3 8.3.37-2、php8.2 8.2.36-2，發布時間 2026-11-19 20:38 UTC（台灣 11/20 04:38）；12 月沒有新的發布，也沒有待發布的。**結論：PPA 尚未上架 12/17 版。** PPA 的版號就是上游版號，對照[版本矩陣](/dev/versions/)即可；只升到 10/21 版（例如 `8.3.36-1+ubuntu24.04.1+deb.sury.org+1`）的請再升級。
 
 分辨套件從哪裡來：
 

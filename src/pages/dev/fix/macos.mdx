@@ -3,7 +3,7 @@ layout: ../../../layouts/DevDoc.astro
 title: 修補：macOS（Homebrew）
 description: macOS 開發機上用 Homebrew 安裝的 PHP：公式裡的修補版本、更新後重啟與驗證。
 lede: Homebrew 的 PHP 通常在開發機上。它不是正式環境，但若開發機的 PHP 會對外接請求（例如分享給同事的本機服務），一樣要更新。
-checked: "2026-12-18"
+checked: "2026-12-19"
 sources:
   - title: formulae.brew.sh：php@8.5
     url: https://formulae.brew.sh/formula/php@8.5
@@ -36,11 +36,11 @@ import CommandBlock from '../../../components/dev/CommandBlock.astro';
 <CommandBlock label="列出已安裝的 PHP 公式與版本" code={`brew list --versions | grep '^php'
 php -v`} />
 
-對照 homebrew-core 公式的上游版本（2026-12-18 09:54 台灣時間／01:54 UTC 查詢 formulae.brew.sh API）。**注意 `php` 公式現在是 8.6，不再是 8.5**，要用 8.5 的請裝 `php@8.5`：
+對照 homebrew-core 公式的上游版本（2026-12-18 09:54 台灣時間／01:54 UTC 查詢 formulae.brew.sh API；2026-12-19 再查，版本不變）。**注意 `php` 公式現在是 8.6，不再是 8.5**，要用 8.5 的請裝 `php@8.5`：
 
 | 公式 | 公式裡的上游版本 | 12/17 修補 |
 | --- | --- | --- |
-| php（8.6） | php-8.6.1.tar.xz | 已更新 |
+| php（8.6） | 8.6.1 | 已更新 |
 | php@8.5 | 8.5.14 | 已更新 |
 | php@8.4 | 8.4.29 | 已更新 |
 | php@8.3 | 8.3.38 | 已更新 |
