@@ -1,10 +1,22 @@
 ---
 layout: ../../../layouts/DevDoc.astro
 title: 修補：RHEL／Rocky／Alma
-description: RHEL 家族修補 PHP2Shell：Red Hat RHSA 勘誤狀態、CVE-2026-115560 尚無 RHSA 時的緩解、Rocky 與 AlmaLinux、remi 套件庫的 11/19 新版。
-lede: RHEL 依 Red Hat 的 RHSA 勘誤更新；CVE-2026-115560 到 2026-11-20 仍沒有 RHSA，先用緩解設定。用 remi 套件庫的主機，11/19 新版已經發布。
-checked: "2026-11-20"
+description: RHEL 家族修補 PHP2Shell：Red Hat RHSA 勘誤狀態（12/17 版 RHEL 8、9、10 已有勘誤，RHEL 7 只有 ELS；CVE-2026-115560 也已發布勘誤）、Rocky 與 AlmaLinux、remi 套件庫的 12/17 新版。
+lede: RHEL 依 Red Hat 的 RHSA 勘誤更新。12/17 的修補在 RHEL 8、9、10 的 php 套件與模組串流都已有勘誤，RHEL 7 只有付費的 ELS 有；CVE-2026-115560 也已發布勘誤。用 remi 套件庫的主機，12/17 新版已經發布。
+checked: "2026-12-19"
 sources:
+  - title: Red Hat：CVE-2026-151113（12/17 版）
+    url: https://access.redhat.com/security/cve/CVE-2026-151113
+  - title: Red Hat：CVE-2026-128988（12/17 版，含 RHEL 7 ELS 的勘誤）
+    url: https://access.redhat.com/security/cve/CVE-2026-128988
+  - title: Red Hat：RHSA-2026:118078（RHEL 9 php:8.2）
+    url: https://access.redhat.com/errata/RHSA-2026:118078
+  - title: Red Hat：RHSA-2026:118125（RHEL 8 php:7.4）
+    url: https://access.redhat.com/errata/RHSA-2026:118125
+  - title: remi 部落格：PHP version 8.2.37、8.3.38、8.4.29、8.5.14、8.6.1（2026-12-17）
+    url: https://blog.remirepo.net/post/2026/12/17/PHP-version-8.2.37-8.3.38-8.4.29-8.5.14-8.6.1
+  - title: PHP.net 2026-12-17 發布公告
+    url: https://www.php.net/archive/2026.php#2026-12-17-1
   - title: Red Hat：CVE-2026-115560
     url: https://access.redhat.com/security/cve/CVE-2026-115560
   - title: remi 部落格（2026-11-19 發布 8.2.36、8.3.37、8.4.28、8.5.13）
@@ -26,15 +38,35 @@ import CommandBlock from '../../../components/dev/CommandBlock.astro';
 <CommandBlock label="看已安裝的 PHP 套件與來源套件庫（remi 開頭就是 remi）" code={`dnf list --installed 'php*'
 dnf module list --enabled php`} />
 
-再查這個套件是否已含修補：changelog 裡出現 CVE 編號就是已修。10 月的修補看 CVE-2026-109618，11/19 的修補看 CVE-2026-115560，兩個都要出現。
+再查這個套件是否已含修補：changelog 裡出現 CVE 編號就是已修。10 月的修補看 CVE-2026-109618，11/19 的修補看 CVE-2026-115560，12/17 的修補看 CVE-2026-151070、CVE-2026-128988（RHEL 8、9、10 各串流都受這兩項影響）。RHEL 8 的 php:7.4 不受 CVE-2026-115560 影響，changelog 不會有這個編號。
 
-<CommandBlock label="changelog 裡找這次的 CVE（缺哪一個就是那一個還沒修）" code={`rpm -q --changelog php-common | grep -E 'CVE-2026-(109618|115560)'`} />
+<CommandBlock label="changelog 裡找這次的 CVE（缺哪一個就是那一個還沒修）" code={`rpm -q --changelog php-common | grep -E 'CVE-2026-(109618|115560|151070|128988)'`} />
 
-### CVE-2026-115560：Red Hat 尚未發布修補，先用緩解設定
+### 12/17 安全更新：RHEL 8、9、10 已有勘誤，RHEL 7 只有 ELS
 
-2026-11-20（台灣時間）查詢 Red Hat 的 [CVE-2026-115560 頁面](https://access.redhat.com/security/cve/CVE-2026-115560)：公開日 2026-11-19 14:41 UTC（台灣 22:41），Threat severity 為 Critical。RHEL 7、8、9、10 的各個 php 套件與模組串流（php、php8.4、php:7.4、php:8.2、php:8.3、php:8.4）狀態都是 **Affected**，還沒有 RHSA；RHEL 6 列為 Out of support scope。
+2026-12-19（台灣時間）查詢 Red Hat 安全資料 API：12/17 的 15 個 CVE，Red Hat 都已建立頁面。RHEL 8、9、10 的 php 套件與模組串流都已有勘誤，每一份勘誤都涵蓋了該串流受影響的全部 CVE（各 CVE 對不同串流的影響不同，所以每份勘誤列的 CVE 數量不一樣，10 到 13 個）。勘誤的發布日期只有日期：
 
-在 Red Hat 發布 RHSA 前，請先套用[暫時緩解](/dev/mitigation/)的設定（`session.upload_progress.enabled=0`），並追蹤上面的 CVE 頁。下表的 RHSA 只修了 10 月的兩個 CVE。
+| 產品 | 套件 | 勘誤 | 發布日期 |
+| --- | --- | --- | --- |
+| RHEL 10 | php（8.3） | RHSA-2026:118123 | 2026-12-17 |
+| RHEL 10 | php8.4 | RHSA-2026:118126 | 2026-12-17 |
+| RHEL 9 | php（8.0） | RHSA-2026:118124 | 2026-12-17 |
+| RHEL 9 | php:8.2 | RHSA-2026:118078 | 2026-12-17 |
+| RHEL 9 | php:8.3 | RHSA-2026:118121 | 2026-12-17 |
+| RHEL 9 | php:8.4 | RHSA-2026:118120 | 2026-12-17 |
+| RHEL 8 | php:8.2 | RHSA-2026:118122 | 2026-12-17 |
+| RHEL 8 | php:7.4 | RHSA-2026:118125 | 2026-12-17 |
+| RHEL 7 ELS | php（5.4） | RHSA-2026:118672（只含 CVE-2026-128988、CVE-2026-150630、CVE-2026-151113） | 2026-12-18 |
+
+- EUS、SAP 解決方案、Long-Life 等延伸支援另有勘誤（例如 RHEL 9.6 EUS 的 RHSA-2026:118750、RHEL 10.2 EUS 的 RHSA-2026:118858、118859），完整清單以 Red Hat 各 CVE 頁為準。
+- **RHEL 7**：沒有 ELS 的主機拿不到上面的勘誤；即使有 ELS，CVE-2024-8928 仍是 Affected，CVE-2026-150387、CVE-2026-151055、CVE-2026-151056、CVE-2026-151083 是 Fix deferred（延後修補）。
+- **各串流都列 Not affected 的**：CVE-2026-150185、CVE-2026-151112。Apache 模組的兩項（CVE-2026-151113、CVE-2026-150630）在 RHEL 9、10 列 Not affected，只有 RHEL 8 與 RHEL 7 受影響。
+
+還拿不到勘誤的（RHEL 7 沒有 ELS、RHEL 6），本站[暫時緩解](/dev/mitigation/)的設定擋不住 12/17 的漏洞（見[本頁最後的說明](#pending)），請規劃升級到有支援的 RHEL 版本。
+
+### CVE-2026-115560：11/19 之後 Red Hat 已發布勘誤
+
+歷史：2026-11-20（台灣時間）查詢 Red Hat 的 [CVE-2026-115560 頁面](https://access.redhat.com/security/cve/CVE-2026-115560)時（公開日 2026-11-19 14:41 UTC，台灣 22:41；Threat severity 為 Critical），RHEL 7、8、9、10 各 php 套件與模組串流狀態都是 Affected，還沒有 RHSA。之後 Red Hat 已發布多個勘誤，例如：RHEL 10 php8.4 RHSA-2026:100821（2026-11-20）、RHEL 8 php:8.2 RHSA-2026:101276（2026-11-22）、RHEL 9 php:8.2／8.3／8.4 RHSA-2026:102261、102226、102255（2026-11-23）、RHEL 10 php RHSA-2026:102300（2026-11-23）。完整清單以 Red Hat CVE 頁為準。下表的 RHSA 是 10 月的修補，只修了兩個 10 月的 CVE。
 
 ### 10 月修補：CVE-2026-109618、CVE-2026-109619
 
@@ -59,7 +91,7 @@ Red Hat CVE 頁的狀態（RHSB-2026-013，2026-10-21 公開；2026-10-23 查詢
 
 ### remi 套件庫
 
-remi 在 2026-11-19 發布 8.2.36、8.3.37、8.4.28、8.5.13（含 CVE-2026-115560 的修補），remi-modular 涵蓋 Fedora 43 以上與 Enterprise Linux 8 以上，remi-safe 也有平行安裝（SCL）的套件。10 月那次是 2026-10-22 發布的 8.2.35、8.3.36、8.4.27、8.5.12，只升到那一版的請再更新。8.1 以前 remi 在 10 月沒有發布修補，見[舊版本策略](/dev/eol/)。
+remi 部落格在 2026-12-17 發布 8.2.37、8.3.38、8.4.29、8.5.14、8.6.1 的 RPM；rpms.remirepo.net 的 EL8、EL9、EL10 modular 與 remi／safe 目錄都已列出 php-8.2.37、php-8.3.38、php-8.4.29、php-8.5.14、php-8.6.1（SCL 為 php82-php-8.2.37 等）。**remi 已發布 12/17 版。** 11/19 那次是 8.2.36、8.3.37、8.4.28、8.5.13（含 CVE-2026-115560 的修補）。remi-modular 涵蓋 Fedora 43 以上與 Enterprise Linux 8 以上，remi-safe 也有平行安裝（SCL）的套件。10 月那次是 2026-10-22 發布的 8.2.35、8.3.36、8.4.27、8.5.12，只升到那一版的請再更新。8.1 以前 remi 在 10 月沒有發布修補，見[舊版本策略](/dev/eol/)。
 
 ## 2. 更新
 
@@ -67,7 +99,7 @@ remi 在 2026-11-19 發布 8.2.36、8.3.37、8.4.28、8.5.13（含 CVE-2026-1155
 
 <CommandBlock label="用 remi-safe 平行安裝（例如 php83）的主機" code={`sudo dnf upgrade --refresh 'php83*'`} />
 
-CVE-2026-115560 目前在所有 RHEL 版本都還沒有 RHSA；上表狀態仍是 Affected 或 Under investigation 的組合也一樣，目前沒有修補可裝：先套[暫時緩解](/dev/mitigation/)、考慮暫時不直接對外，並換到有修補的版本或[自行編譯](/dev/fix/build-from-source/)。
+RHEL 8、9、10 照上面的指令更新即可拿到 12/17 的勘誤。RHEL 7 沒有 ELS、RHEL 6 這類沒有修補可裝的主機：考慮暫時不直接對外，並換到有修補的版本或[自行編譯](/dev/fix/build-from-source/)；還停在 11/19 以前版本的，另外先套[暫時緩解](/dev/mitigation/)。
 
 ## 3. 重啟
 

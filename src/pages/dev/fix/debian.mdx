@@ -1,10 +1,18 @@
 ---
 layout: ../../../layouts/DevDoc.astro
 title: 修補：Debian
-description: Debian 上修補 PHP2Shell：13 用 DSA-6641-1、12 用 DLA-4916-1（含 CVE-2026-115560；10 月那組是 DSA-6574-1、DLA-4848-1），Sury 套件庫；更新、重啟、驗證指令。
+description: Debian 上修補 PHP2Shell：13 用 DSA-6720-1、12 用 DLA-4993-1（12/17 版，含 15 項安全修補；11/19 那組是 DSA-6641-1、DLA-4916-1，10 月那組是 DSA-6574-1、DLA-4848-1），Sury 套件庫；更新、重啟、驗證指令。
 lede: 先看 PHP 是從 Debian 官方還是 Sury 裝的，從 security 套件庫更新到修補版，重啟所有 worker，再用套件版本與 changelog 確認。
-checked: "2026-11-20"
+checked: "2026-12-19"
 sources:
+  - title: Debian 安全追蹤：CVE-2026-151113（12/17 版）
+    url: https://security-tracker.debian.org/tracker/CVE-2026-151113
+  - title: Debian 安全追蹤：DSA-6720-1（php8.4，trixie，12/17 版）
+    url: https://security-tracker.debian.org/tracker/DSA-6720-1
+  - title: Debian 安全追蹤：DLA-4993-1（php8.2，bookworm，12/17 版）
+    url: https://security-tracker.debian.org/tracker/DLA-4993-1
+  - title: PHP.net 2026-12-17 發布公告
+    url: https://www.php.net/archive/2026.php#2026-12-17-1
   - title: Debian 安全追蹤：CVE-2026-115560
     url: https://security-tracker.debian.org/tracker/CVE-2026-115560
   - title: Debian 安全追蹤：DSA-6641-1（php8.4，trixie，11/19 版）
@@ -41,27 +49,27 @@ import CommandBlock from '../../../components/dev/CommandBlock.astro';
 
 ### Debian 官方套件
 
-Debian 每一版只附一個 PHP 分支，修補從 security 套件庫出。2026-11-20（台灣時間）查詢時，[CVE-2026-115560 追蹤頁](https://security-tracker.debian.org/tracker/CVE-2026-115560)已列出下表的 11/19 版公告（公告頁的確切發布日期本站未取得，只確認查詢時已列出）。**請更新到「最新修補版」那一欄**；10 月那組只修了 CVE-2026-109618、CVE-2026-109619，留著作對照：
+Debian 每一版只附一個 PHP 分支，修補從 security 套件庫出。2026-12-18（台灣時間）查詢時，Debian 安全追蹤頁（12/17 的 15 個 CVE 結果一致）已列出下表的 12/17 版公告，兩份公告都列出全部 15 個 CVE（公告頁的確切發布日期本站未取得，只確認查詢時已列出）。**請更新到「最新修補版（12/17）」那一欄**；11/19 版（修補 CVE-2026-115560）與 10 月那組（只修了 CVE-2026-109618、CVE-2026-109619）留著作對照：
 
-| 發行版 | 套件 | 最新修補版（含 CVE-2026-115560） | 公告 | 10 月修補版（作對照） | 10 月公告 | 原始版本 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 13 trixie | php8.4 | 8.4.28-1~deb13u1 | DSA-6641-1 | 8.4.27-1~deb13u1 | DSA-6574-1 | 8.4.24-1~deb13u1 |
-| 12 bookworm | php8.2 | 8.2.36-1~deb12u1 | DLA-4916-1 | 8.2.35-1~deb12u1 | DLA-4848-1 | 8.2.32-1~deb12u1 |
-| 11 bullseye | php7.4 | Debian 不再修補 | 無 | Debian 不再修補 | 無 | — |
+| 發行版 | 套件 | 最新修補版（12/17） | 公告 | 11/19 修補版（作對照） | 11/19 公告 | 10 月修補版（作對照） | 10 月公告 | 原始版本 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 13 trixie | php8.4 | 8.4.29-1~deb13u1 | DSA-6720-1 | 8.4.28-1~deb13u1 | DSA-6641-1 | 8.4.27-1~deb13u1 | DSA-6574-1 | 8.4.24-1~deb13u1 |
+| 12 bookworm | php8.2 | 8.2.37-1~deb12u1 | DLA-4993-1 | 8.2.36-1~deb12u1 | DLA-4916-1 | 8.2.35-1~deb12u1 | DLA-4848-1 | 8.2.32-1~deb12u1 |
+| 11 bullseye | php7.4 | Debian 不再修補 | 無 | Debian 不再修補 | 無 | Debian 不再修補 | 無 | — |
 
 - **bookworm** 已轉由 Debian LTS 維護，所以公告編號是 DLA，不是 DSA；更新方式一樣。
 - **bullseye** 的 Debian LTS 已經結束，安全追蹤頁沒有列出 php7.4，不會有官方修補。見下面 Sury，或升級到 12／13。
-- **forky（testing）與 sid**：2026-11-20 查詢時都仍是 8.4.27-1，CVE-2026-115560 列為 open（有漏洞）。尚未發布修補，先用[暫時緩解](/dev/mitigation/)的設定；正式環境不要跑 testing。
+- **forky（testing）與 sid**：2026-12-18 查詢時，forky 的 php8.6 為 8.6.0-6、php8.4 為 8.4.28-3，都列為 vulnerable（有漏洞）；sid 的 php8.6 為 8.6.1-1（fixed），php8.4 為 8.4.28-3（vulnerable）。forky 尚未修補 12/17 的漏洞，本站[暫時緩解](/dev/mitigation/)的設定擋不住它們（見[本頁最後的說明](#pending)）；正式環境不要跑 testing。（2026-11-20 查詢時兩者都仍是 8.4.27-1。）
 - Debian 官方沒有 php8.3；裝了 php8.3 就是來自 Sury 或其他套件庫。
 
 ### Sury 套件庫
 
-很多主機用 Ondřej Surý 維護的 Sury 套件庫裝其他 PHP 分支。它不在 Debian 安全公告範圍內。10 月的修補在 2026-10-21 起已經上架（本站 2026-10-23 對照套件目錄）；11/19 的新版在 2026-11-20（台灣時間）查詢 packages.sury.org 的 trixie、bookworm 套件索引與套件 changelog 時，已經上架。
+很多主機用 Ondřej Surý 維護的 Sury 套件庫裝其他 PHP 分支。它不在 Debian 安全公告範圍內。10 月的修補在 2026-10-21 起已經上架（本站 2026-10-23 對照套件目錄）；11/19 的新版在 2026-11-20（台灣時間）已經上架。2026-12-18（台灣時間）查詢 packages.sury.org 的 trixie、bookworm 套件索引時，**12/17 版也已上架**：當時 trixie 索引的 Release 日期為 2026-12-17 16:38 UTC（台灣 12/18 00:38）。2026-12-19（台灣時間）再查，兩個索引的版本不變。
 
-| 分支 | 應升到的上游版本（11/19，含 CVE-2026-115560） | Sury 10 月修補版（2026-10-23 查證） | `php -v` 會顯示 |
+| 分支 | 應升到的上游版本（12/17） | Sury 11/19 版（2026-11-20 查證，作對照） | `php -v` 會顯示 |
 | --- | --- | --- | --- |
-| 8.5／8.4／8.3／8.2 | 8.5.13、8.4.28、8.3.37、8.2.36（已上架；新分支另有 8.6.0）。套件版號例：trixie 為 `8.4.28-2+debsuryorg13.1+php+1`，bookworm 為 `8.4.28-2+debsuryorg12.1+php+1` | 8.5.12、8.4.27、8.3.36、8.2.35 | 新版號 |
-| 8.1／8.0／7.4 | changelog 寫明從 8.2.36 回移植、含 CVE-2026-115560 的修訂是 8.1.34-13、1:8.0.30-30、1:7.4.33-36；查詢時最新為 8.1.34-14、1:8.0.30-31、1:7.4.33-37 | 同一個上游版本的新修訂，例如 `7.4.33-31` | **舊版號不變**，要看 changelog |
+| 8.6／8.5／8.4／8.3／8.2 | 8.6.1、8.5.14、8.4.29、8.3.38、8.2.37（已上架）。套件版號：php8.6 `8.6.1-1`、php8.5 `8.5.14-1`、php8.4 `8.4.29-1`、php8.3 `8.3.38-1`、php8.2 `8.2.37-1`，trixie 後綴 `+debsuryorg13.1+1`，bookworm 後綴 `+debsuryorg12.1+1` | 8.5.13、8.4.28、8.3.37、8.2.36、8.6.0 | 新版號 |
+| 8.1／8.0／7.4 | 最新修訂為 8.1.34-20、1:8.0.30-37、1:7.4.33-43，changelog 寫明「Backported from 8.2.37」 | 8.1.34-13／-14、1:8.0.30-30／-31、1:7.4.33-36／-37（從 8.2.36 回移植） | **舊版號不變**，要看 changelog |
 
 - arm64 等架構的套件有時比 amd64 晚一兩天，裝完要確認實際版本。
 - 加了 Sury 之後，Debian 自己的 php8.x 也可能改從 Sury 更新。同一台主機請想清楚 PHP 要從哪一邊來，不要混用。
@@ -98,9 +106,9 @@ sudo systemctl restart apache2`} />
 ## 4. 驗證
 
 - 再跑一次第 1 步的 `dpkg -l`，確認版本等於或新於上表的修補版。
-- 看套件的 changelog 有沒有提到這三個 CVE（8.1 以前用 Sury 的修訂版，這是唯一看得出來的地方）：
+- 看套件的 changelog 有沒有提到這次的 CVE（8.1 以前用 Sury 的修訂版，這是唯一看得出來的地方）：
 
-<CommandBlock label="changelog 裡找這次的 CVE（依分支改 php8.4 / php8.2 / php7.4）" code={`zgrep -E 'CVE-2026-(10961[89]|115560)' /usr/share/doc/php8.4-common/changelog.Debian.gz`} />
+<CommandBlock label="changelog 裡找這次的 CVE（依分支改 php8.4 / php8.2 / php7.4）" code={`zgrep -E 'CVE-2026-(10961[89]|115560|151113|150630|150691|151070|128988)' /usr/share/doc/php8.4-common/changelog.Debian.gz`} />
 
 - 向正在接流量的那一支 PHP 確認版本（PHP-FPM 執行檔的 `-v`、Apache 載入的模組），不只看命令列，見[我受影響嗎？](/dev/am-i-affected/)。
 - 若緩解期間把 `memory_limit` 設成 `-1`，修補後改回應用真正需要的上限。
